@@ -417,6 +417,10 @@ function getSelectedWaveAmplitude(t){
         return getSawtoothWaveAmplitudeFor(t);
     if (WFSelect.value==3)
         return getExponentialWaveAmplitudeFor(t);
+    if (WFSelect.value==4)
+        return getTangWaveAmplitudeFor(t);
+    if (WFSelect.value==5)
+        return getCustomWaveAmplitudeFor(t);
     //console.log(WFSelect.value);
 }
 
@@ -472,6 +476,66 @@ function getTangWaveAmplitudeFor(t) {
     let freq=440;
     return ( (Math.tan(2*Math.PI*freq*t)%1) );
 }
+
+function getCustomWaveAmplitudeFor(t) {
+    let freq=440;
+    let newT=((freq*t)%1);
+    const BA0SliderVal = document.getElementById('CustomB0Slider').value;
+    const BA1SliderVal = document.getElementById('CustomB1Slider').value;
+    const BA2SliderVal = document.getElementById('CustomB2Slider').value;
+    const BA3SliderVal = document.getElementById('CustomB3Slider').value;
+    const BA4SliderVal = document.getElementById('CustomB4Slider').value;
+    const BA5SliderVal = document.getElementById('CustomB5Slider').value;
+    const BA6SliderVal = document.getElementById('CustomB6Slider').value;
+    const BA7SliderVal = document.getElementById('CustomB7Slider').value;
+    const BA8SliderVal = document.getElementById('CustomB8Slider').value;
+    const BA9SliderVal = document.getElementById('CustomB9Slider').value;
+    if (newT<0.1)
+        return BA0SliderVal;
+    if ((newT>=0.1)&&(newT<0.2))
+        return BA1SliderVal;
+    if ((newT>=0.2)&&(newT<0.3))
+        return BA2SliderVal;
+    if ((newT>=0.3)&&(newT<0.4))
+        return BA3SliderVal;
+    if ((newT>=0.4)&&(newT<0.5))
+        return BA4SliderVal;
+    if ((newT>=0.5)&&(newT<0.6))
+        return BA5SliderVal;
+    if ((newT>=0.6)&&(newT<0.7))
+        return BA6SliderVal;
+    if ((newT>=0.7)&&(newT<0.8))
+        return BA7SliderVal;
+    if ((newT>=0.8)&&(newT<0.9))
+        return BA8SliderVal;
+    if (newT>=0.9)
+        return BA9SliderVal;
+}
+
+/*function getCustomWaveAmplitudeFor2(t) {
+    let freq=440;
+    let newT=((freq*t)%1);
+    if (newT<0.1)
+        return 0.51;
+    if ((newT>=0.1)&&(newT<0.2))
+        return 0.1;
+    if ((newT>=0.2)&&(newT<0.3))
+        return 0.5;
+    if ((newT>=0.3)&&(newT<0.4))
+        return 1;
+    if ((newT>=0.4)&&(newT<0.5))
+        return -0.25;
+    if ((newT>=0.5)&&(newT<0.6))
+        return -0.1;
+    if ((newT>=0.6)&&(newT<0.7))
+        return 0.9;
+    if ((newT>=0.7)&&(newT<0.8))
+        return -0.36;
+    if ((newT>=0.8)&&(newT<0.9))
+        return 0.7;
+    if (newT>=0.9)
+        return -0.2;
+}*/
 
 //Windowing function (n=sample index, N=numSamples)
 function Hann(n, N) {
