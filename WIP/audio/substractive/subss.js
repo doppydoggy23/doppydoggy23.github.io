@@ -279,7 +279,11 @@ async function CheckWebMidiClick() {
 
     if (!GlobalVariables.WebMIDIOnDialogAlreadyDisplayed) {
         //document.getElementById("MIDIDialog").show(); //show dialog informing that you can use midi
-        alert("WebMIDI active");
+        alert("WebMIDI active.");
+        /* can't get this to work: 
+        const dialog = document.querySelector('#WebMIDIDialog');
+        dialog.open=true;*/
+        //
         GlobalVariables.WebMIDIOnDialogAlreadyDisplayed=true;
     }
 }
@@ -420,7 +424,9 @@ function getSelectedWaveAmplitude(t){
     if (WFSelect.value==4)
         return getTangWaveAmplitudeFor(t);
     if (WFSelect.value==5)
-        return getCustomWaveAmplitudeFor(t);
+        return getCustomSquareWaveAmplitudeFor(t);
+    if (WFSelect.value==6)
+        return getCustomTriangularWaveAmplitudeFor(t);
     //console.log(WFSelect.value);
 }
 
@@ -477,7 +483,7 @@ function getTangWaveAmplitudeFor(t) {
     return ( (Math.tan(2*Math.PI*freq*t)%1) );
 }
 
-function getCustomWaveAmplitudeFor(t) {
+function getCustomSquareWaveAmplitudeFor(t) {
     let freq=440;
     let newT=((freq*t)%1);
     const BA0SliderVal = document.getElementById('CustomB0Slider').value;
@@ -512,30 +518,71 @@ function getCustomWaveAmplitudeFor(t) {
         return BA9SliderVal;
 }
 
-/*function getCustomWaveAmplitudeFor2(t) {
+function getCustomTriangularWaveAmplitudeFor(t) {
     let freq=440;
     let newT=((freq*t)%1);
-    if (newT<0.1)
-        return 0.51;
-    if ((newT>=0.1)&&(newT<0.2))
-        return 0.1;
-    if ((newT>=0.2)&&(newT<0.3))
-        return 0.5;
-    if ((newT>=0.3)&&(newT<0.4))
-        return 1;
-    if ((newT>=0.4)&&(newT<0.5))
-        return -0.25;
-    if ((newT>=0.5)&&(newT<0.6))
-        return -0.1;
-    if ((newT>=0.6)&&(newT<0.7))
-        return 0.9;
-    if ((newT>=0.7)&&(newT<0.8))
-        return -0.36;
-    if ((newT>=0.8)&&(newT<0.9))
-        return 0.7;
-    if (newT>=0.9)
-        return -0.2;
-}*/
+    const BA0SliderVal = document.getElementById('CustomB0Slider').value;
+    const BA1SliderVal = document.getElementById('CustomB1Slider').value;
+    const BA2SliderVal = document.getElementById('CustomB2Slider').value;
+    const BA3SliderVal = document.getElementById('CustomB3Slider').value;
+    const BA4SliderVal = document.getElementById('CustomB4Slider').value;
+    const BA5SliderVal = document.getElementById('CustomB5Slider').value;
+    const BA6SliderVal = document.getElementById('CustomB6Slider').value;
+    const BA7SliderVal = document.getElementById('CustomB7Slider').value;
+    const BA8SliderVal = document.getElementById('CustomB8Slider').value;
+    const BA9SliderVal = document.getElementById('CustomB9Slider').value;
+    if (newT<0.1) {
+        let weight=(newT/0.1);
+        let result=(weight*BA0SliderVal);
+        return result;
+    }
+    if ((newT>=0.1)&&(newT<0.2)) {
+        let weight=((newT-0.1)/0.1);
+        let result=((weight*BA1SliderVal)+((1-weight)*BA0SliderVal));
+        return result;
+    }
+    if ((newT>=0.2)&&(newT<0.3)) {
+        let weight=((newT-0.2)/0.1);
+        let result=((weight*BA2SliderVal)+((1-weight)*BA1SliderVal));
+        return result;
+    }
+    if ((newT>=0.3)&&(newT<0.4)) {
+        let weight=((newT-0.3)/0.1);
+        let result=((weight*BA3SliderVal)+((1-weight)*BA2SliderVal));
+        return result;
+    }
+    if ((newT>=0.4)&&(newT<0.5)) {
+        let weight=((newT-0.4)/0.1);
+        let result=((weight*BA4SliderVal)+((1-weight)*BA3SliderVal));
+        return result;
+    }
+    if ((newT>=0.5)&&(newT<0.6)) {
+        let weight=((newT-0.5)/0.1);
+        let result=((weight*BA5SliderVal)+((1-weight)*BA4SliderVal));
+        return result;
+    }
+    if ((newT>=0.6)&&(newT<0.7)) {
+        let weight=((newT-0.6)/0.1);
+        let result=((weight*BA6SliderVal)+((1-weight)*BA5SliderVal));
+        return result;
+    }
+    if ((newT>=0.7)&&(newT<0.8)) {
+        let weight=((newT-0.7)/0.1);
+        let result=((weight*BA7SliderVal)+((1-weight)*BA6SliderVal));
+        return result;
+    }
+    if ((newT>=0.8)&&(newT<0.9)) {
+        let weight=((newT-0.8)/0.1);
+        let result=((weight*BA8SliderVal)+((1-weight)*BA7SliderVal));
+        return result;
+    }
+    if (newT>=0.9) {
+        let weight=((newT-0.9)/0.1);
+        let result=((weight*BA9SliderVal)+((1-weight)*BA8SliderVal));
+        return result;
+    }
+}
+
 
 //Windowing function (n=sample index, N=numSamples)
 function Hann(n, N) {

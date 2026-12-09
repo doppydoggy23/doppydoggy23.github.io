@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <!-- This code belongs to public domain (2023) -->
-<title>Additive synthesizer</title>
+  <!-- This code belongs to public domain (2026) -->
+<title>Substractive synthesizer</title>
 <style>
 
 #docfooter {
@@ -36,42 +36,58 @@
 
   <h1 style="text-align: center;">Substractive Synthesis Sound Generator</h1>  
 
-  <div style="width:250px">
-    <wa-select id="WaveformSelect" label="Waveform" placeholder="Select waveform" onchange="WaveformSelectChange()">
+  <p></p>
+
+  <div style="width:250px;margin-left: 50px;">
+    <wa-select id="WaveformSelect" label="Waveform" placeholder="Select Waveform" onchange="WaveformSelectChange()">
       <wa-option value="0" selected>square</wa-option>
       <wa-option value="1">triangular</wa-option>
       <wa-option value="2">sawtooth</wa-option>
       <wa-option value="3">exponential</wa-option>
       <wa-option value="4">tangent</wa-option>
-      <wa-option value="5">custom</wa-option>
+      <wa-option value="5">custom square</wa-option>
+      <wa-option value="6">custom triangular</wa-option>
     </wa-select>
   </div>
 
-  <div style="width:600px">
-    <wa-slider id="MinFreqSlider" label="Min frequency" hint="freqmin" value="20" min="0" max="100" step="1" oninput="MinFreqSliderInput()" with-markers with-tooltip></wa-slider>
-    <wa-slider id="MaxFreqSlider" label="Max frequency" hint="freqmax" value="50" min="0" max="100" step="1" oninput="MaxFreqSliderInput()" with-markers with-tooltip></wa-slider>
+  <p></p>
+
+  <div style="width:600px;border:solid;border-width: 1px;margin-left: 50px;">
+    <wa-slider id="MinFreqSlider" label="Lower Frequencies than this are cut" hint="freqmin" value="20" min="0" max="100" step="1" oninput="MinFreqSliderInput()" with-markers with-tooltip></wa-slider>
+    <wa-slider id="MaxFreqSlider" label="Higer Frequencies than this are cut" hint="freqmax" value="50" min="0" max="100" step="1" oninput="MaxFreqSliderInput()" with-markers with-tooltip></wa-slider>
   </div>
 
-  <wa-button id="PlayContinuously" onclick="PlayContinuouslyClick()">Play Continuously</wa-button>
-  <wa-button id="StopPlayContinuously" onclick="StopPlayContinuouslyClick()">Stop Continuous Play</wa-button>
-  <wa-button id="PlayOnce" onclick="PlayOnceClick()">Play once</wa-button>
-  <wa-button id="PlayMidi" onclick="PlayMidiClick()">WebMIDI</wa-button>
+  <p></p>
+
+  <div style="margin-left: 50px;">
+    <wa-button id="PlayContinuously" onclick="PlayContinuouslyClick()">Play Continuously</wa-button>
+    <wa-button id="StopPlayContinuously" onclick="StopPlayContinuouslyClick()">Stop Continuous Play</wa-button>
+    <wa-button id="PlayOnce" onclick="PlayOnceClick()">Play once</wa-button>
+    <wa-button id="PlayMidi" onclick="PlayMidiClick()">WebMIDI</wa-button>
+  </div>
   
   <p></p>
 
-  <div style="width:600px">
-    <wa-slider id="CustomB0Slider" label="B0Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
-    <wa-slider id="CustomB1Slider" label="B1Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
-    <wa-slider id="CustomB2Slider" label="B2Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
-    <wa-slider id="CustomB3Slider" label="B3Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
-    <wa-slider id="CustomB4Slider" label="B4Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
-    <wa-slider id="CustomB5Slider" label="B5Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
-    <wa-slider id="CustomB6Slider" label="B6Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
-    <wa-slider id="CustomB7Slider" label="B7Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
-    <wa-slider id="CustomB8Slider" label="B8Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
-    <wa-slider id="CustomB9Slider" label="B9Amplitude" value="0" min="-1" max="1" step="0.01" ></wa-slider>
+  <div style="width:600px;border:solid;border-width: 1px;margin-left: 50px;">
+    <wa-slider id="CustomB0Slider" label="Custom Wave Part 0 Amplitude" value="0.5" min="-1" max="1" step="0.01" ></wa-slider>
+    <wa-slider id="CustomB1Slider" label="Custom Wave Part 1 Amplitude" value="-0.5" min="-1" max="1" step="0.01" ></wa-slider>
+    <wa-slider id="CustomB2Slider" label="Custom Wave Part 2 Amplitude" value="0.23" min="-1" max="1" step="0.01" ></wa-slider>
+    <wa-slider id="CustomB3Slider" label="Custom Wave Part 3 Amplitude" value="-0.67" min="-1" max="1" step="0.01" ></wa-slider>
+    <wa-slider id="CustomB4Slider" label="Custom Wave Part 4 Amplitude" value="0.9" min="-1" max="1" step="0.01" ></wa-slider>
+    <wa-slider id="CustomB5Slider" label="Custom Wave Part 5 Amplitude" value="0.76" min="-1" max="1" step="0.01" ></wa-slider>
+    <wa-slider id="CustomB6Slider" label="Custom Wave Part 6 Amplitude" value="-0.3" min="-1" max="1" step="0.01" ></wa-slider>
+    <wa-slider id="CustomB7Slider" label="Custom Wave Part 7 Amplitude" value="-0.6" min="-1" max="1" step="0.01" ></wa-slider>
+    <wa-slider id="CustomB8Slider" label="Custom Wave Part 8 Amplitude" value="0.2" min="-1" max="1" step="0.01" ></wa-slider>
+    <wa-slider id="CustomB9Slider" label="Custom Wave Part 9 Amplitude" value="-0.56" min="-1" max="1" step="0.01" ></wa-slider>
   </div>
 
+  <p></p>
+
+
+  <h2> What is this?</h2>
+  <p>This is an online web substractive synthesizer.</p>
+  <h2> Known bugs</h2>
+  <p>Currently the synthesizer only supports playing one key at a time. If there is interest, I might remove this restriction.</p>
 <footer id="docfooter">
 
 </footer>
