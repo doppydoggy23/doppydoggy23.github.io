@@ -7,7 +7,11 @@ class continuoussp extends AudioWorkletProcessor {
     audioCtxSampleRate=-1;
 
     samplesProcessed=0;
-    parsedValues=null;
+
+    MinFreq=100;
+    MaxFreq=1000;
+    WaveForm=0;
+    CustomWF=new Array(10);
 
     // audio buffer vars
     bufferLength=4096;
@@ -50,13 +54,13 @@ class continuoussp extends AudioWorkletProcessor {
       // perform the first FFT for the band-pass on the first window with 50% overlap
       let bandPassFreq1=0;
       let bandPassFreq2=24000;
-      if (this.parsedValues.MinFreq<=this.parsedValues.MaxFreq) {
-        bandPassFreq1=this.parsedValues.MinFreq;
-        bandPassFreq2=this.parsedValues.MaxFreq; 
+      if (this.MinFreq<=this.MaxFreq) {
+        bandPassFreq1=this.MinFreq;
+        bandPassFreq2=this.MaxFreq; 
       }
       else {
-        bandPassFreq2=this.parsedValues.MinFreq;
-        bandPassFreq1=this.parsedValues.MaxFreq; 
+        bandPassFreq2=this.MinFreq;
+        bandPassFreq1=this.MaxFreq; 
       }
       bandPassFreq1=bandPassFreq1*(this.audioCtxSampleRate*0.5)/100; 
       bandPassFreq2=bandPassFreq2*(this.audioCtxSampleRate*0.5)/100; 
@@ -146,14 +150,20 @@ class continuoussp extends AudioWorkletProcessor {
 
     // get the amplitude at time t for the selected waveform
     getSelectedWaveAmplitude(t){
-      if (this.parsedValues.WaveForm==0)
+      if (this.WaveForm==0)
         return this.getSquareWaveAmplitudeFor(t);
-      if (this.parsedValues.WaveForm==1)
+      if (this.WaveForm==1)
         return this.getTriangleWaveAmplitudeFor(t);
-      if (this.parsedValues.WaveForm==2)
+      if (this.WaveForm==2)
         return this.getSawtoothWaveAmplitudeFor(t);
-      if (this.parsedValues.WaveForm==3)
+      if (this.WaveForm==3)
         return this.getExponentialWaveAmplitudeFor(t);
+      if (this.WaveForm==4)
+        return this.getTangWaveAmplitudeFor(t);
+      if (this.WaveForm==5)
+        return this.getCustomSquareWaveAmplitudeFor(t);
+      if (this.WaveForm==6)
+        return this.getCustomTriangularWaveAmplitudeFor(t);
     }
 
   //generate a square wave
@@ -210,15 +220,135 @@ class continuoussp extends AudioWorkletProcessor {
     return ( (Math.tan(2*Math.PI*freq*t)%1) );
   }
 
+
+ getCustomSquareWaveAmplitudeFor(t) {
+    let freq=440;
+    let newT=((freq*t)%1);
+    const BA0SliderVal = this.CustomWF[0];
+    const BA1SliderVal = this.CustomWF[1];
+    const BA2SliderVal = this.CustomWF[2];
+    const BA3SliderVal = this.CustomWF[3];
+    const BA4SliderVal = this.CustomWF[4];
+    const BA5SliderVal = this.CustomWF[5];
+    const BA6SliderVal = this.CustomWF[6];
+    const BA7SliderVal = this.CustomWF[7];
+    const BA8SliderVal = this.CustomWF[8];
+    const BA9SliderVal = this.CustomWF[9];
+    if (newT<0.1)
+        return BA0SliderVal;
+    if ((newT>=0.1)&&(newT<0.2))
+        return BA1SliderVal;
+    if ((newT>=0.2)&&(newT<0.3))
+        return BA2SliderVal;
+    if ((newT>=0.3)&&(newT<0.4))
+        return BA3SliderVal;
+    if ((newT>=0.4)&&(newT<0.5))
+        return BA4SliderVal;
+    if ((newT>=0.5)&&(newT<0.6))
+        return BA5SliderVal;
+    if ((newT>=0.6)&&(newT<0.7))
+        return BA6SliderVal;
+    if ((newT>=0.7)&&(newT<0.8))
+        return BA7SliderVal;
+    if ((newT>=0.8)&&(newT<0.9))
+        return BA8SliderVal;
+    if (newT>=0.9)
+        return BA9SliderVal;
+}
+
+ getCustomTriangularWaveAmplitudeFor(t) {
+    let freq=440;
+    let newT=((freq*t)%1);
+    const BA0SliderVal = this.CustomWF[0];
+    const BA1SliderVal = this.CustomWF[1];
+    const BA2SliderVal = this.CustomWF[2];
+    const BA3SliderVal = this.CustomWF[3];
+    const BA4SliderVal = this.CustomWF[4];
+    const BA5SliderVal = this.CustomWF[5];
+    const BA6SliderVal = this.CustomWF[6];
+    const BA7SliderVal = this.CustomWF[7];
+    const BA8SliderVal = this.CustomWF[8];
+    const BA9SliderVal = this.CustomWF[9];
+    if (newT<0.1) {
+        let weight=(newT/0.1);
+        let result=(weight*BA0SliderVal);
+        return result;
+    }
+    if ((newT>=0.1)&&(newT<0.2)) {
+        let weight=((newT-0.1)/0.1);
+        let result=((weight*BA1SliderVal)+((1-weight)*BA0SliderVal));
+        return result;
+    }
+    if ((newT>=0.2)&&(newT<0.3)) {
+        let weight=((newT-0.2)/0.1);
+        let result=((weight*BA2SliderVal)+((1-weight)*BA1SliderVal));
+        return result;
+    }
+    if ((newT>=0.3)&&(newT<0.4)) {
+        let weight=((newT-0.3)/0.1);
+        let result=((weight*BA3SliderVal)+((1-weight)*BA2SliderVal));
+        return result;
+    }
+    if ((newT>=0.4)&&(newT<0.5)) {
+        let weight=((newT-0.4)/0.1);
+        let result=((weight*BA4SliderVal)+((1-weight)*BA3SliderVal));
+        return result;
+    }
+    if ((newT>=0.5)&&(newT<0.6)) {
+        let weight=((newT-0.5)/0.1);
+        let result=((weight*BA5SliderVal)+((1-weight)*BA4SliderVal));
+        return result;
+    }
+    if ((newT>=0.6)&&(newT<0.7)) {
+        let weight=((newT-0.6)/0.1);
+        let result=((weight*BA6SliderVal)+((1-weight)*BA5SliderVal));
+        return result;
+    }
+    if ((newT>=0.7)&&(newT<0.8)) {
+        let weight=((newT-0.7)/0.1);
+        let result=((weight*BA7SliderVal)+((1-weight)*BA6SliderVal));
+        return result;
+    }
+    if ((newT>=0.8)&&(newT<0.9)) {
+        let weight=((newT-0.8)/0.1);
+        let result=((weight*BA8SliderVal)+((1-weight)*BA7SliderVal));
+        return result;
+    }
+    if (newT>=0.9) {
+        let weight=((newT-0.9)/0.1);
+        let result=((weight*BA9SliderVal)+((1-weight)*BA8SliderVal));
+        return result;
+    }
+}
+
     // we need to define an onmessage function to received the audio data from audio.js
     constructor(...args) {
         super(...args);
         this.port.onmessage = (e) => {
 
           //send deserialized data to variables
-          this.audioTestStopRequested=e.data.audioTestStopRequested;
-          this.audioCtxSampleRate=e.data.audioCtxSampleRate;
-          this.parsedValues=e.data.parsedValues;
+
+          if (e.data.msgType==0) { // configmsg
+            this.audioTestStopRequested=e.data.configMsg.audioTestStopRequested;
+            this.audioCtxSampleRate=e.data.configMsg.audioCtxSampleRate;
+            this.MaxFreq=e.data.configMsg.MaxFreq;
+            this.MinFreq=e.data.configMsg.MinFreq;
+            this.WaveForm=e.data.configMsg.WaveForm;
+          }
+
+          if (e.data.msgType==1) { // cumstowaveMsg
+            this.CustomWF[0]=e.data.customWaveMsg.B0;
+            this.CustomWF[1]=e.data.customWaveMsg.B1;
+            this.CustomWF[2]=e.data.customWaveMsg.B2;
+            this.CustomWF[3]=e.data.customWaveMsg.B3;
+            this.CustomWF[4]=e.data.customWaveMsg.B4;
+            this.CustomWF[5]=e.data.customWaveMsg.B5;
+            this.CustomWF[6]=e.data.customWaveMsg.B6;
+            this.CustomWF[7]=e.data.customWaveMsg.B7;
+            this.CustomWF[8]=e.data.customWaveMsg.B8;
+            this.CustomWF[9]=e.data.customWaveMsg.B9;
+          }
+
           //
         };
       }

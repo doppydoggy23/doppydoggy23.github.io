@@ -51,8 +51,25 @@ async function PlayContinuouslyClick() {
     const minslider = document.getElementById('MinFreqSlider');
     const maxslider = document.getElementById('MaxFreqSlider');
     const WFSelect = document.getElementById('WaveformSelect');
-    let myAudioProcessorMessage =new PCAudioProcessorMessage({MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value}, false, audioContext.sampleRate); // create config message
+    let packedValues={ MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value, audioTestStopRequested: false, audioCtxSampleRate: audioContext.sampleRate};
+
+    let myAudioProcessorMessage =new PCAudioProcessorMessage(0, packedValues, null); // create config message
     testSPNode.port.postMessage(myAudioProcessorMessage); // send configuration message
+
+    //send customwave values msg necesary to set custom wave values in the continuous audio processor
+    const SB0 = document.getElementById('CustomB0Slider').value;
+    const SB1 = document.getElementById('CustomB1Slider').value;
+    const SB2 = document.getElementById('CustomB2Slider').value;
+    const SB3 = document.getElementById('CustomB3Slider').value;
+    const SB4 = document.getElementById('CustomB4Slider').value;
+    const SB5 = document.getElementById('CustomB5Slider').value;
+    const SB6 = document.getElementById('CustomB6Slider').value;
+    const SB7 = document.getElementById('CustomB7Slider').value;
+    const SB8 = document.getElementById('CustomB8Slider').value;
+    const SB9 = document.getElementById('CustomB9Slider').value;
+    let customWFPV={B0: SB0, B1: SB1, B2: SB2, B3: SB3, B4: SB4, B5: SB5, B6: SB6, B7: SB7, B8: SB8, B9: SB9};
+    let myCAudioProcessorMessage =new PCAudioProcessorMessage(1, null, customWFPV); // create customwave msg
+    testSPNode.port.postMessage(myCAudioProcessorMessage); // send customWave message
 
     //global variables
     GlobalVariables.signalProcessor=testSPNode;
@@ -66,7 +83,11 @@ function StopPlayContinuouslyClick(){
 
     if ((GlobalVariables.myAudioContext!=null)&&(GlobalVariables.signalProcessor!=null)) {
 
-        let myAudioProcessorMessage =new PCAudioProcessorMessage(null, true, -1); // create a stop message
+        const minslider = document.getElementById('MinFreqSlider');
+        const maxslider = document.getElementById('MaxFreqSlider');
+        const WFSelect = document.getElementById('WaveformSelect');
+        let packedValues={ MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value, audioTestStopRequested: true, audioCtxSampleRate: GlobalVariables.myAudioContext.sampleRate};
+        let myAudioProcessorMessage =new PCAudioProcessorMessage(0, packedValues, null); // create a stop message
     
         GlobalVariables.signalProcessor.port.postMessage(myAudioProcessorMessage); //send the stop message
     
@@ -81,32 +102,35 @@ function StopPlayContinuouslyClick(){
 
 // constains the info sent via message to an audio signal processor
 class PCAudioProcessorMessage {  
-    audioTestStopRequested= false; // request audio signal processing to stop
-    audioCtxSampleRate= -1;
-    parsedValues=null;
- 
-    constructor(pParsedValues, extirreq, smplerate) { 
-        
-        if (pParsedValues!=null) {
-            //M1
-            this.parsedValues=pParsedValues; 
+    msgType=null;
+
+    configMsg=null;
+    customWaveMsg=null;
+    /*audioTestStopRequested, // configmsg=0
+    audioCtxSampleRate, MinFreq, MaxFreq, WaveForm,*/
+    /*
+    B0, B1, B2, B3, B4, B5, B6, B7, B8, B9 //cumstowaveMsg=1
+    */ 
+    constructor(msgTypep, configMsgp, customWaveMsgp) { 
+        this.msgType=msgTypep;
+        this.configMsg=configMsgp;
+        this.customWaveMsg=customWaveMsgp;
        }
-        
-        this.audioCtxSampleRate=smplerate;
-        this.audioTestStopRequested=extirreq;    
-    }  
-}
+}  
+
 
 // constains the info sent via message to a MIDI audio signal processor
 class MIDIAudioProcessorMessage {  
     audioStopRequested= false; // request audio signal processing to stop
     audioCtxSampleRate= -1;
     parsedValues=null;
+    customWaveAmplitudeValues=null;
 
-    constructor(messageTypep, keyp, timeShiftingRatiop, sampleratep, exitreqp, WaveFormp, cutFreqLowp, cutFreqHip) { 
+    constructor(messageTypep, keyp, timeShiftingRatiop, sampleratep, exitreqp, WaveFormp, cutFreqLowp, cutFreqHip, customWaveAmplitudeValuesp) { 
 
         this.audioCtxSampleRate=sampleratep;
         this.audioStopRequested=exitreqp;    
+        this.customWaveAmplitudeValues=customWaveAmplitudeValuesp; // amplitude values for the custom wave
 
         this.parsedValues= {msgType: messageTypep, key: keyp, speedUp: timeShiftingRatiop, waveform: WaveFormp, cutFreqLow: cutFreqLowp, cutFreqHi: cutFreqHip};
     }  
@@ -117,8 +141,10 @@ function MinFreqSliderInput(){
     const maxslider = document.getElementById('MaxFreqSlider');
     const WFSelect = document.getElementById('WaveformSelect');
 
-    if (GlobalVariables.isSoundTestRunning)
-        GlobalVariables.signalProcessor.port.postMessage(new PCAudioProcessorMessage( {MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value}, false, GlobalVariables.myAudioContext.sampleRate));
+    if (GlobalVariables.isSoundTestRunning) {
+        let packedValues={ MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value, audioTestStopRequested: false, audioCtxSampleRate: GlobalVariables.myAudioContext.sampleRate};
+        GlobalVariables.signalProcessor.port.postMessage(new PCAudioProcessorMessage(0 /*0=configMsg*/, packedValues, null));
+    }
 }
 
 function MaxFreqSliderInput(){
@@ -126,8 +152,10 @@ function MaxFreqSliderInput(){
     const maxslider = document.getElementById('MaxFreqSlider');
     const WFSelect = document.getElementById('WaveformSelect');
 
-    if (GlobalVariables.isSoundTestRunning)
-        GlobalVariables.signalProcessor.port.postMessage(new PCAudioProcessorMessage( {MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value}, false, GlobalVariables.myAudioContext.sampleRate));
+    if (GlobalVariables.isSoundTestRunning) {
+        let packedValues={ MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value, audioTestStopRequested: false, audioCtxSampleRate: GlobalVariables.myAudioContext.sampleRate};
+        GlobalVariables.signalProcessor.port.postMessage(new PCAudioProcessorMessage(0 /*0=configMsg*/, packedValues, null));
+    }
 }
 
 function WaveformSelectChange(){
@@ -135,10 +163,46 @@ function WaveformSelectChange(){
     const minslider = document.getElementById('MinFreqSlider');
     const maxslider = document.getElementById('MaxFreqSlider');
 
-    if (GlobalVariables.isSoundTestRunning)
-        GlobalVariables.signalProcessor.port.postMessage(new PCAudioProcessorMessage( {MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value}, false, GlobalVariables.myAudioContext.sampleRate));
+    if (GlobalVariables.isSoundTestRunning) {
+        let packedValues={ MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value, audioTestStopRequested: false, audioCtxSampleRate: GlobalVariables.myAudioContext.sampleRate};
+        GlobalVariables.signalProcessor.port.postMessage(new PCAudioProcessorMessage(0 /*0=configMsg*/, packedValues, null));
+    }
 }
 
+function CustomSlidersInput(){
+
+    if (GlobalVariables.isSoundTestRunning) {
+        //send customwave values msg necesary to set custom wave values in the continuous audio processor
+        const SB0 = document.getElementById('CustomB0Slider').value;
+        const SB1 = document.getElementById('CustomB1Slider').value;
+        const SB2 = document.getElementById('CustomB2Slider').value;
+        const SB3 = document.getElementById('CustomB3Slider').value;
+        const SB4 = document.getElementById('CustomB4Slider').value;
+        const SB5 = document.getElementById('CustomB5Slider').value;
+        const SB6 = document.getElementById('CustomB6Slider').value;
+        const SB7 = document.getElementById('CustomB7Slider').value;
+        const SB8 = document.getElementById('CustomB8Slider').value;
+        const SB9 = document.getElementById('CustomB9Slider').value;
+        let customWFPV={B0: SB0, B1: SB1, B2: SB2, B3: SB3, B4: SB4, B5: SB5, B6: SB6, B7: SB7, B8: SB8, B9: SB9};
+        let myCAudioProcessorMessage =new PCAudioProcessorMessage(1, null, customWFPV); // create customwave msg
+        GlobalVariables.signalProcessor.port.postMessage(myCAudioProcessorMessage);
+    }
+}
+
+function getCustomWaveValues() {
+    const SB0 = document.getElementById('CustomB0Slider').value;
+    const SB1 = document.getElementById('CustomB1Slider').value;
+    const SB2 = document.getElementById('CustomB2Slider').value;
+    const SB3 = document.getElementById('CustomB3Slider').value;
+    const SB4 = document.getElementById('CustomB4Slider').value;
+    const SB5 = document.getElementById('CustomB5Slider').value;
+    const SB6 = document.getElementById('CustomB6Slider').value;
+    const SB7 = document.getElementById('CustomB7Slider').value;
+    const SB8 = document.getElementById('CustomB8Slider').value;
+    const SB9 = document.getElementById('CustomB9Slider').value;
+    let customWFPV={B0: SB0, B1: SB1, B2: SB2, B3: SB3, B4: SB4, B5: SB5, B6: SB6, B7: SB7, B8: SB8, B9: SB9};
+    return customWFPV;
+}
 
 function PlayOnceClick(){
     playSound();
@@ -214,7 +278,7 @@ async function keyPressed(keyCode) {
         const minFreq = document.getElementById('MinFreqSlider').value;
         const maxFreq = document.getElementById('MaxFreqSlider').value;
 
-        let myAudioProcessorMessage =new MIDIAudioProcessorMessage("noteOn", keyCode, myTimeShiftingRatio, GlobalVariables.myAudioContext.sampleRate, false, WFVal, minFreq, maxFreq);
+        let myAudioProcessorMessage =new MIDIAudioProcessorMessage("noteOn", keyCode, myTimeShiftingRatio, GlobalVariables.myAudioContext.sampleRate, false, WFVal, minFreq, maxFreq, getCustomWaveValues());
         GlobalVariables.signalProcessor.port.postMessage(myAudioProcessorMessage);
     }
 }
@@ -232,7 +296,7 @@ async function keyReleased(keyCode) {
     const WFVal = document.getElementById('WaveformSelect').value;
     const minFreq = document.getElementById('MinFreqSlider').value;
     const maxFreq = document.getElementById('MaxFreqSlider').value;
-    let myAudioProcessorMessage =new MIDIAudioProcessorMessage("noteOff", keyCode, null, GlobalVariables.myAudioContext.sampleRate, false, WFVal, minFreq, maxFreq);
+    let myAudioProcessorMessage =new MIDIAudioProcessorMessage("noteOff", keyCode, null, GlobalVariables.myAudioContext.sampleRate, false, WFVal, minFreq, maxFreq, getCustomWaveValues());
     GlobalVariables.signalProcessor.port.postMessage(myAudioProcessorMessage);
 }
 
@@ -268,7 +332,7 @@ async function CheckWebMidiClick() {
 
     // send configuration message
     //GlobalVariables.signalProcessor.port.postMessage( {messageType:"config", audioTestStopRequested:false, audioCtxSampleRate: audioContext.sampleRate});
-    let myAudioProcessorMessage =new MIDIAudioProcessorMessage(null, null, null, GlobalVariables.myAudioContext.sampleRate, false, null);
+    let myAudioProcessorMessage =new MIDIAudioProcessorMessage(null, null, null, GlobalVariables.myAudioContext.sampleRate, false, null, null);
     GlobalVariables.signalProcessor.port.postMessage(myAudioProcessorMessage);
 
 

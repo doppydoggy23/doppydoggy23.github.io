@@ -22,6 +22,7 @@ class midisp extends AudioWorkletProcessor {
     activeKey=null;
     activeKeyTimeShift=null;
     parsedValues={MinFreq:0, MaxFreq:24000, WaveForm: 0};
+    CustomWF=new Array(10);
 
     fillBuffers() {
       for (let i=0; i<this.bufferLength; i++) {
@@ -198,6 +199,12 @@ class midisp extends AudioWorkletProcessor {
         return this.getSawtoothWaveAmplitudeFor(t);
       if (this.parsedValues.WaveForm==3)
         return this.getExponentialWaveAmplitudeFor(t);
+      if (this.parsedValues.WaveForm==4)
+        return this.getTangWaveAmplitudeFor(t);
+      if (this.parsedValues.WaveForm==5)
+        return this.getCustomSquareWaveAmplitudeFor(t);
+      if (this.parsedValues.WaveForm==6)
+        return this.getCustomTriangularWaveAmplitudeFor(t);
     }
 
   //generate a square wave
@@ -261,6 +268,106 @@ class midisp extends AudioWorkletProcessor {
   noteOffEvent(){
   }
 
+ getCustomSquareWaveAmplitudeFor(t) {
+    let freq=440;
+    let newT=((freq*t)%1);
+    const BA0SliderVal = this.CustomWF[0];
+    const BA1SliderVal = this.CustomWF[1];
+    const BA2SliderVal = this.CustomWF[2];
+    const BA3SliderVal = this.CustomWF[3];
+    const BA4SliderVal = this.CustomWF[4];
+    const BA5SliderVal = this.CustomWF[5];
+    const BA6SliderVal = this.CustomWF[6];
+    const BA7SliderVal = this.CustomWF[7];
+    const BA8SliderVal = this.CustomWF[8];
+    const BA9SliderVal = this.CustomWF[9];
+    if (newT<0.1)
+        return BA0SliderVal;
+    if ((newT>=0.1)&&(newT<0.2))
+        return BA1SliderVal;
+    if ((newT>=0.2)&&(newT<0.3))
+        return BA2SliderVal;
+    if ((newT>=0.3)&&(newT<0.4))
+        return BA3SliderVal;
+    if ((newT>=0.4)&&(newT<0.5))
+        return BA4SliderVal;
+    if ((newT>=0.5)&&(newT<0.6))
+        return BA5SliderVal;
+    if ((newT>=0.6)&&(newT<0.7))
+        return BA6SliderVal;
+    if ((newT>=0.7)&&(newT<0.8))
+        return BA7SliderVal;
+    if ((newT>=0.8)&&(newT<0.9))
+        return BA8SliderVal;
+    if (newT>=0.9)
+        return BA9SliderVal;
+}
+
+ getCustomTriangularWaveAmplitudeFor(t) {
+    let freq=440;
+    let newT=((freq*t)%1);
+    const BA0SliderVal = this.CustomWF[0];
+    const BA1SliderVal = this.CustomWF[1];
+    const BA2SliderVal = this.CustomWF[2];
+    const BA3SliderVal = this.CustomWF[3];
+    const BA4SliderVal = this.CustomWF[4];
+    const BA5SliderVal = this.CustomWF[5];
+    const BA6SliderVal = this.CustomWF[6];
+    const BA7SliderVal = this.CustomWF[7];
+    const BA8SliderVal = this.CustomWF[8];
+    const BA9SliderVal = this.CustomWF[9];
+    if (newT<0.1) {
+        let weight=(newT/0.1);
+        let result=(weight*BA0SliderVal);
+        return result;
+    }
+    if ((newT>=0.1)&&(newT<0.2)) {
+        let weight=((newT-0.1)/0.1);
+        let result=((weight*BA1SliderVal)+((1-weight)*BA0SliderVal));
+        return result;
+    }
+    if ((newT>=0.2)&&(newT<0.3)) {
+        let weight=((newT-0.2)/0.1);
+        let result=((weight*BA2SliderVal)+((1-weight)*BA1SliderVal));
+        return result;
+    }
+    if ((newT>=0.3)&&(newT<0.4)) {
+        let weight=((newT-0.3)/0.1);
+        let result=((weight*BA3SliderVal)+((1-weight)*BA2SliderVal));
+        return result;
+    }
+    if ((newT>=0.4)&&(newT<0.5)) {
+        let weight=((newT-0.4)/0.1);
+        let result=((weight*BA4SliderVal)+((1-weight)*BA3SliderVal));
+        return result;
+    }
+    if ((newT>=0.5)&&(newT<0.6)) {
+        let weight=((newT-0.5)/0.1);
+        let result=((weight*BA5SliderVal)+((1-weight)*BA4SliderVal));
+        return result;
+    }
+    if ((newT>=0.6)&&(newT<0.7)) {
+        let weight=((newT-0.6)/0.1);
+        let result=((weight*BA6SliderVal)+((1-weight)*BA5SliderVal));
+        return result;
+    }
+    if ((newT>=0.7)&&(newT<0.8)) {
+        let weight=((newT-0.7)/0.1);
+        let result=((weight*BA7SliderVal)+((1-weight)*BA6SliderVal));
+        return result;
+    }
+    if ((newT>=0.8)&&(newT<0.9)) {
+        let weight=((newT-0.8)/0.1);
+        let result=((weight*BA8SliderVal)+((1-weight)*BA7SliderVal));
+        return result;
+    }
+    if (newT>=0.9) {
+        let weight=((newT-0.9)/0.1);
+        let result=((weight*BA9SliderVal)+((1-weight)*BA8SliderVal));
+        return result;
+    }
+}
+
     // we need to define an onmessage function to received the audio data from audio.js
     constructor(...args) {
         super(...args);
@@ -271,24 +378,44 @@ class midisp extends AudioWorkletProcessor {
           this.audioCtxSampleRate=e.data.audioCtxSampleRate;
           //
           if (e.data.parsedValues.msgType=="noteOn") { // keyon
-            console.log ("midisp: keyOn. Key: "+e.data.parsedValues.key+" Speedup: "+e.data.parsedValues.speedUp);
+            //console.log ("midisp: keyOn. Key: "+e.data.parsedValues.key+" Speedup: "+e.data.parsedValues.speedUp);
             // key went on
             this.activeKey=e.data.parsedValues.key;
             this.activeKeyTimeShift=e.data.parsedValues.speedUp;
             this.parsedValues.WaveForm=e.data.parsedValues.waveform;
             this.parsedValues.MinFreq=e.data.parsedValues.cutFreqLow;
             this.parsedValues.MaxFreq=e.data.parsedValues.cutFreqHi;
+            this.CustomWF[0]=e.data.customWaveAmplitudeValues.B0;
+            this.CustomWF[1]=e.data.customWaveAmplitudeValues.B1;
+            this.CustomWF[2]=e.data.customWaveAmplitudeValues.B2;
+            this.CustomWF[3]=e.data.customWaveAmplitudeValues.B3;
+            this.CustomWF[4]=e.data.customWaveAmplitudeValues.B4;
+            this.CustomWF[5]=e.data.customWaveAmplitudeValues.B5;
+            this.CustomWF[6]=e.data.customWaveAmplitudeValues.B6;
+            this.CustomWF[7]=e.data.customWaveAmplitudeValues.B7;
+            this.CustomWF[8]=e.data.customWaveAmplitudeValues.B8;
+            this.CustomWF[9]=e.data.customWaveAmplitudeValues.B9;
             //console.log ("WaveForm="+this.parsedValues.WaveForm);
             this.noteOnEvent();
           }
           if (e.data.parsedValues.msgType=="noteOff") { // keyoff
-            console.log ("midisp: keyOff. Key: "+e.data.parsedValues.key);
+            //console.log ("midisp: keyOff. Key: "+e.data.parsedValues.key);
             // key went off
             this.activeKey=null;
             this.activeKeyTimeShift=null;
             this.parsedValues.WaveForm=e.data.parsedValues.waveform;
             this.parsedValues.MinFreq=e.data.parsedValues.cutFreqLow;
             this.parsedValues.MaxFreq=e.data.parsedValues.cutFreqHi;
+            this.CustomWF[0]=e.data.customWaveAmplitudeValues.B0;
+            this.CustomWF[1]=e.data.customWaveAmplitudeValues.B1;
+            this.CustomWF[2]=e.data.customWaveAmplitudeValues.B2;
+            this.CustomWF[3]=e.data.customWaveAmplitudeValues.B3;
+            this.CustomWF[4]=e.data.customWaveAmplitudeValues.B4;
+            this.CustomWF[5]=e.data.customWaveAmplitudeValues.B5;
+            this.CustomWF[6]=e.data.customWaveAmplitudeValues.B6;
+            this.CustomWF[7]=e.data.customWaveAmplitudeValues.B7;
+            this.CustomWF[8]=e.data.customWaveAmplitudeValues.B8;
+            this.CustomWF[9]=e.data.customWaveAmplitudeValues.B9;
             //console.log ("samplerate="+this.audioCtxSampleRate);
             this.noteOffEvent();
           }
