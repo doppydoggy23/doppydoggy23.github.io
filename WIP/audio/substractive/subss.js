@@ -163,6 +163,11 @@ function WaveformSelectChange(){
     const minslider = document.getElementById('MinFreqSlider');
     const maxslider = document.getElementById('MaxFreqSlider');
 
+    if ((WFSelect.value==5)||(WFSelect.value==6)) 
+        document.getElementById("customWaveDiv").style.display = "initial";
+    else
+        document.getElementById("customWaveDiv").style.display = "none";
+
     if (GlobalVariables.isSoundTestRunning) {
         let packedValues={ MinFreq: minslider.value, MaxFreq: maxslider.value, WaveForm: WFSelect.value, audioTestStopRequested: false, audioCtxSampleRate: GlobalVariables.myAudioContext.sampleRate};
         GlobalVariables.signalProcessor.port.postMessage(new PCAudioProcessorMessage(0 /*0=configMsg*/, packedValues, null));

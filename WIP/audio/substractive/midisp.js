@@ -21,6 +21,7 @@ class midisp extends AudioWorkletProcessor {
     // active key info
     activeKey=null;
     activeKeyTimeShift=null;
+    numActiveKeys=0;
     parsedValues={MinFreq:0, MaxFreq:24000, WaveForm: 0};
     CustomWF=new Array(10);
 
@@ -263,9 +264,11 @@ class midisp extends AudioWorkletProcessor {
 
   noteOnEvent(){
     this.discardCurrentBuffer();
+    this.numActiveKeys++;
   }
 
   noteOffEvent(){
+    this.numActiveKeys--;
   }
 
  getCustomSquareWaveAmplitudeFor(t) {
@@ -435,7 +438,7 @@ class midisp extends AudioWorkletProcessor {
       const output = outputs[0];
       output.forEach((channel) => {
           for (let i = 0; i < channel.length; i++) {
-            if (this.activeKey==null) // no key is active, it must not sound anything at all
+            if (this.numActiveKeys<=0) // no key is active, it must not sound anything at all
               channel[i]=0;
             else  
               channel[i] = this.getOneSample(); // simply write the amplitude values to output buffer
