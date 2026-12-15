@@ -434,10 +434,14 @@ function midiNoteToFrequency (note) {
 
 // called when play sound button is pressed
 function playSound() {
-/*    let totalSampleTime=formulaValues.Attack+formulaValues.Decay+formulaValues.Sustain+formulaValues.Release;
+    const A = document.getElementById('AttackSlider').value;
+    const D = document.getElementById('DecaySlider').value;
+    const S = document.getElementById('SustainSlider').value;
+    const R = document.getElementById('ReleaseSlider').value;
+
+    let totalSampleTime=A+D+S+R;
     if (totalSampleTime<=0) 
-        return;*/
-    let totalSampleTime=3; // 3 seconds
+        return;
 
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const myArrayBuffer = audioCtx.createBuffer(
@@ -460,7 +464,7 @@ function playSound() {
         const nowBuffering = myArrayBuffer.getChannelData(channel);
         for (let i = 0; i < myArrayBuffer.length; i++) {
             let t=i/audioCtx.sampleRate;
-            nowBuffering[i]=getSelectedWaveAmplitude(t); // gets the amplitude [0..1] for the given time t
+            nowBuffering[i]=getSelectedWaveAmplitude(t)*getWaveScaleFor(t); // gets the amplitude [0..1] for the given time t
             //nowBuffering[i]*=getWaveScaleFor(formulaValues, t); // multiplies it for a scale to give the wave the shape according to attack, sustain and release times
         }
         //
@@ -478,6 +482,29 @@ function playSound() {
     source.start();
 }
 
+// applies the wave shape functions (volume levels) returns [0..1]
+function getWaveScaleFor (t) {
+
+    const A = document.getElementById('AttackSlider').value;
+    const D = document.getElementById('DecaySlider').value;
+    const S = document.getElementById('SustainSlider').value;
+    const R = document.getElementById('ReleaseSlider').value;
+    const SV = document.getElementById('SustainVolumeSlider').value;
+
+    if( (A>0)&& ((t>=0)&&(t<=A)) ) {
+        return (1/A)*t;
+    }
+    if( (D>0)&& ((t>=A)&&(t<=(A+D))) ) {
+        return ( 1- (((1-SV)/D)*(t-A)) );
+    }
+    if( (S>0)&& ((t>=(A+D))&&(t<=(A+D+S))) ) {
+        return SV;
+    }
+    if( (R>0)&& ((t>=(A+D+S))&&(t<=(A+D+S+R))) ) {
+        return ( SV-((SV/R)*(t-A-D-S)) );
+    }
+    return 0;
+}
 
 
 function getSelectedWaveAmplitude(t){

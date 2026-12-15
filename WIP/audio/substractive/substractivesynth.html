@@ -2,7 +2,7 @@
 <html>
 <head>
   <!-- This code belongs to public domain (2026) -->
-<title>Substractive synthesizer</title>
+<title>Substractive Synthesizer</title>
 <style>
 
 #docfooter {
@@ -66,6 +66,16 @@
     <wa-button id="PlayMidi" onclick="PlayMidiClick()">WebMIDI</wa-button>
   </div>
   
+  <p></p>
+
+  <div style="width:600px;border:solid;border-width: 1px;margin-left: 50px;">
+      <wa-slider id="AttackSlider" label="Attack (s)" value="0.1" min="0" max="1" step="0.01" with-tooltip></wa-slider>
+      <wa-slider id="DecaySlider" label="Decay (s)" value="0.1" min="0" max="1" step="0.01" with-tooltip></wa-slider>
+      <wa-slider id="SustainSlider" label="Sustain (s)" value="1" min="0" max="3" step="0.01" with-tooltip></wa-slider>
+      <wa-slider id="SustainVolumeSlider" label="Sustain Volume" value="0.7" min="0" max="1" step="0.01" with-tooltip></wa-slider>
+      <wa-slider id="ReleaseSlider" label="Release (s)" value="0.1" min="0" max="1" step="0.01" with-tooltip></wa-slider>
+  </div> 
+
   <p></p>
 
   <div id="customWaveDiv" style="display: none;">
