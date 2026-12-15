@@ -100,6 +100,28 @@
 
   <h2> What is this?</h2>
   <p>This is an online web substractive synthesizer.</p>
+
+  <h2> Buttons meaning</h2>
+    
+      <p><b>Play Continuously: </b> This button is meant to play the programmed sound without stop while you change the sliders meanwhile.</p>
+      <p><b>Stop Continuous Play: </b> Stops the continuous sound started by the button above. </p>
+      <p><b>Play once: </b> Plays the programmed sound once. ADSR is applied.</p>
+      <p><b>Download WAV: </b> Downloads a 16bit/44100hz WAV of the programmed sound. ADSR is applied.</p>
+      <p><b>WebMIDI: </b> Starts the web midi audio services, which allow you to play with both the MIDI devices <b>AND</b> the computer keyboard, keys A..G and H..L .</p>
+  </p>
+
+  <h2> Waveforms select</h2>
+    <p>This select button is used to select the base waveform we will work with; <b>Square</b>, <b>Triangular</b> and <b>Sawtooth</b> need no explanation.</p>
+    <p><b>Exponential</b> and <b>Tangent</b>, use those mathematical functions to generate its waveform.</p>
+    <p><b>Custom Square</b> and <b>Custom Triangular</b> are a bit different. They use the "<i>Custom Wave Part 0..9</i>" sliders to mold their wave shape. Said sliders have a range 1..-1, meaning a flat
+    wave shape would be all 0s </p>
+    <p>"<b>Custom Square</b>" waveform would be something like this: <img src="cwf1.png" alt="Custom waveform 1"></p>
+    <p>"<b>Custom Triangular</b>" waveform would be something like this: <img src="cwf2.png" alt="Custom waveform 2"></p>
+    <p> As you can see, both custom waveforms look (and sound) different even if they have the same "<i>Custom Wave Part 0..9</i>" sliders.</p>
+
+  <h2> How to use</h2>
+  <p> Click <b>Play continuously</b> or <b>WebMIDI</b> and play with the different sliders until you get the desired sound. Select the desired <b>ADSR</b> sliders, <b>Play once</b> and then <b>Download WAV</b>. </p>
+
   <h2> Known bugs</h2>
   <p>Currently the synthesizer only supports playing one key at a time. If there is interest, I might remove this restriction.</p>
   <p>Pressing (PC Keyboard or MIDI) keys while changing selection boxes or showing "MIDI active" alert will result in loss of sound. Reloading page is needed to make it work again.</p>
@@ -108,8 +130,8 @@
     I can use to produce the waveforms, please, let me know.</p>
   <p>Sometimes, the downloaded WAV doesn't sound exactly like when you play the sound in the web page. This is due to the conversion of sample rate from the web (probably 48000) to the
     sample rate of the WAV file (44100). This needs to be fixed in a later version, if the WAV library allows me to.</p>
-<footer id="docfooter">
 
+<footer id="docfooter">
 </footer>
 
 </body>

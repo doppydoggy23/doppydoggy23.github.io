@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- This code belongs to public domain (2026) -->
+<title>Substractive Synthesizer</title>
+<style>
+
+#docfooter {
+  /*background-color: red;*/
+}
+
+.LowerMenuButtons {
+  padding: 10px;
+}
+
+</style>
+
+  <script src="wavefile.js"></script>
+  <script src="fft.js"></script>
+  <script src="subss.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/wavefile"></script>
+
+  <!-- <script src="https://kit.webawesome.com/87e9f4289a514101.js" crossorigin="anonymous"></script> -->
+  <!-- Required: default theme + autoloader -->
+  <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.14.0/styles/themes/default.css" />
+  <script type="module" src="https://ka-f.webawesome.com/webawesome@3.14.0/webawesome.loader.js"></script>
+
+  <!-- Recommended: utility classes ("CSS Utilities") -->
+  <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.14.0/styles/utilities.css" />
+
+  <!-- Optional: CSS reset ("Native Styles") -->
+  <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.14.0/styles/native.css" />
+
+</head>
+
+<body onload="initializeUI()">
+
+  <h1 style="text-align: center;">Substractive Synthesis Sound Generator</h1>  
+
+  <p></p>
+
+  <div style="width:250px;margin-left: 50px;">
+    <wa-select id="WaveformSelect" label="Waveform" placeholder="Select Waveform" onchange="WaveformSelectChange()">
+      <wa-option value="0" selected>square</wa-option>
+      <wa-option value="1">triangular</wa-option>
+      <wa-option value="2">sawtooth</wa-option>
+      <wa-option value="3">exponential</wa-option>
+      <wa-option value="4">tangent</wa-option>
+      <wa-option value="5">custom square</wa-option>
+      <wa-option value="6">custom triangular</wa-option>
+    </wa-select>
+  </div>
+
+  <p></p>
+
+  <div style="width:600px;border:solid;border-width: 1px;margin-left: 50px;">
+    <wa-slider id="MinFreqSlider" label="Lower Frequencies than this % are cut" hint="freqmin" value="20" min="0" max="100" step="1" oninput="MinFreqSliderInput()" with-tooltip></wa-slider>
+    <wa-slider id="MaxFreqSlider" label="Higer Frequencies than this % are cut" hint="freqmax" value="50" min="0" max="100" step="1" oninput="MaxFreqSliderInput()" with-tooltip></wa-slider>
+  </div>
+
+  <p></p>
+
+  <div style="margin-left: 50px;">
+    <wa-button id="PlayContinuously" onclick="PlayContinuouslyClick()">Play Continuously</wa-button>
+    <wa-button id="StopPlayContinuously" onclick="StopPlayContinuouslyClick()">Stop Continuous Play</wa-button>
+    <wa-button id="PlayOnce" onclick="PlayOnceClick()">Play once</wa-button>
+    <wa-button id="DownloadWAV" onclick="DownloadWAVClick()">Download WAV</wa-button>
+    <wa-button id="PlayMidi" onclick="PlayMidiClick()">WebMIDI</wa-button>
+  </div>
+  
+  <p></p>
+
+  <div style="width:600px;border:solid;border-width: 1px;margin-left: 50px;">
+      <wa-slider id="AttackSlider" label="Attack (s)" value="0.1" min="0" max="1" step="0.01" with-tooltip></wa-slider>
+      <wa-slider id="DecaySlider" label="Decay (s)" value="0.1" min="0" max="1" step="0.01" with-tooltip></wa-slider>
+      <wa-slider id="SustainSlider" label="Sustain (s)" value="1" min="0" max="3" step="0.01" with-tooltip></wa-slider>
+      <wa-slider id="SustainVolumeSlider" label="Sustain Volume" value="0.7" min="0" max="1" step="0.01" with-tooltip></wa-slider>
+      <wa-slider id="ReleaseSlider" label="Release (s)" value="0.1" min="0" max="1" step="0.01" with-tooltip></wa-slider>
+  </div> 
+
+  <p></p>
+
+  <div id="customWaveDiv" style="display: none;">
+    <div style="width:600px;border:solid;border-width: 1px;margin-left: 50px;">
+      <wa-slider id="CustomB0Slider" label="Custom Wave Part 0 Amplitude" value="0.5" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+      <wa-slider id="CustomB1Slider" label="Custom Wave Part 1 Amplitude" value="-0.5" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+      <wa-slider id="CustomB2Slider" label="Custom Wave Part 2 Amplitude" value="0.23" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+      <wa-slider id="CustomB3Slider" label="Custom Wave Part 3 Amplitude" value="-0.67" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+      <wa-slider id="CustomB4Slider" label="Custom Wave Part 4 Amplitude" value="0.9" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+      <wa-slider id="CustomB5Slider" label="Custom Wave Part 5 Amplitude" value="0.76" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+      <wa-slider id="CustomB6Slider" label="Custom Wave Part 6 Amplitude" value="-0.3" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+      <wa-slider id="CustomB7Slider" label="Custom Wave Part 7 Amplitude" value="-0.6" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+      <wa-slider id="CustomB8Slider" label="Custom Wave Part 8 Amplitude" value="0.2" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+      <wa-slider id="CustomB9Slider" label="Custom Wave Part 9 Amplitude" value="-0.56" min="-1" max="1" step="0.01" oninput="CustomSlidersInput()" with-tooltip></wa-slider>
+    </div> 
+  </div>
+
+  <p></p>
+
+
+  <h2> What is this?</h2>
+  <p>This is an online web substractive synthesizer.</p>
+
+  <h2> Buttons meaning</h2>
+    
+      <p><b>Play Continuously: </b> This button is meant to play the programmed sound without stop while you change the sliders meanwhile.</p>
+      <p><b>Stop Continuous Play: </b> Stops the continuous sound started by the button above. </p>
+      <p><b>Play once: </b> Plays the programmed sound once. ADSR is applied.</p>
+      <p><b>Download WAV: </b> Downloads a 16bit/44100hz WAV of the programmed sound. ADSR is applied.</p>
+      <p><b>WebMIDI: </b> Starts the web midi audio services, which allow you to play with both the MIDI devices <b>AND</b> the computer keyboard, keys A..G and H..L .</p>
+  </p>
+
+  <h2> Waveforms select</h2>
+    <p>This select button is used to select the base waveform we will work with; <b>Square</b>, <b>Triangular</b> and <b>Sawtooth</b> need no explanation.</p>
+    <p><b>Exponential</b> and <b>Tangent</b>, use those mathematical functions to generate its waveform.</p>
+    <p><b>Custom Square</b> and <b>Custom Triangular</b> are a bit different. They use the "<i>Custom Wave Part 0..9</i>" sliders to mold their wave shape. Said sliders have a range 1..-1, meaning a flat
+    wave shape would be all 0s </p>
+    <p>"<b>Custom Square</b>" waveform would be something like this: <img src="cwf1.png" alt="Custom waveform 1"></p>
+    <p>"<b>Custom Triangular</b>" waveform would be something like this: <img src="cwf2.png" alt="Custom waveform 2"></p>
+    <p> As you can see, both custom waveforms look (and sound) different even if they have the same "<i>Custom Wave Part 0..9</i>" sliders.</p>
+
+  <h2> How to use</h2>
+  <p> Click <b>Play continuously</b> or <b>WebMIDI</b> and play with the different sliders until you get the desired sound. Select the desired <b>ADSR</b> sliders, <b>Play once</b> and then <b>Download WAV</b>. </p>
+
+  <h2> Known bugs</h2>
+  <p>Currently the synthesizer only supports playing one key at a time. If there is interest, I might remove this restriction.</p>
+  <p>Pressing (PC Keyboard or MIDI) keys while changing selection boxes or showing "MIDI active" alert will result in loss of sound. Reloading page is needed to make it work again.</p>
+  <p>Sometimes, popping sounds appear when pressing MIDI keys. This is due to the way I process the FFT buffer. It would be hard to remove them.</p>
+  <p>The produced sounds are not as tone-rich as expected. A waveform editor was provided, but it needs more tone-rich waveform functions to produce richer sounds. If you know what functions
+    I can use to produce the waveforms, please, let me know.</p>
+  <p>Sometimes, the downloaded WAV doesn't sound exactly like when you play the sound in the web page. This is due to the conversion of sample rate from the web (probably 48000) to the
+    sample rate of the WAV file (44100). This needs to be fixed in a later version, if the WAV library allows me to.</p>
+
+<footer id="docfooter">
+</footer>
+
+</body>
+</html>
