@@ -15,6 +15,7 @@
 
 </style>
 
+  <script src="wavefile.js"></script>
   <script src="fft.js"></script>
   <script src="subss.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/wavefile"></script>
@@ -63,6 +64,7 @@
     <wa-button id="PlayContinuously" onclick="PlayContinuouslyClick()">Play Continuously</wa-button>
     <wa-button id="StopPlayContinuously" onclick="StopPlayContinuouslyClick()">Stop Continuous Play</wa-button>
     <wa-button id="PlayOnce" onclick="PlayOnceClick()">Play once</wa-button>
+    <wa-button id="DownloadWAV" onclick="DownloadWAVClick()">Download WAV</wa-button>
     <wa-button id="PlayMidi" onclick="PlayMidiClick()">WebMIDI</wa-button>
   </div>
   
@@ -104,6 +106,8 @@
   <p>Sometimes, popping sounds appear when pressing MIDI keys. This is due to the way I process the FFT buffer. It would be hard to remove them.</p>
   <p>The produced sounds are not as tone-rich as expected. A waveform editor was provided, but it needs more tone-rich waveform functions to produce richer sounds. If you know what functions
     I can use to produce the waveforms, please, let me know.</p>
+  <p>Sometimes, the downloaded WAV doesn't sound exactly like when you play the sound in the web page. This is due to the conversion of sample rate from the web (probably 48000) to the
+    sample rate of the WAV file (44100). This needs to be fixed in a later version, if the WAV library allows me to.</p>
 <footer id="docfooter">
 
 </footer>

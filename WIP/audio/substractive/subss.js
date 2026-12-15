@@ -217,6 +217,10 @@ function PlayMidiClick(){
         CheckWebMidiClick(); // install midi sound processor
 }
 
+function DownloadWAVClick(){
+    DownloadWAV();
+}
+
 // we can have multiple  keypressed events for the same key (repetition)
 /* This function triggers when a keyboard key is pressed, via computer keyboard or midi device
 */
@@ -480,6 +484,51 @@ function playSound() {
     source.buffer = myArrayBuffer;
     source.connect(audioCtx.destination);
     source.start();
+}
+
+function DownloadWAV() {
+    const A = document.getElementById('AttackSlider').value;
+    const D = document.getElementById('DecaySlider').value;
+    const S = document.getElementById('SustainSlider').value;
+    const R = document.getElementById('ReleaseSlider').value;
+
+    let totalSampleTime=A+D+S+R;
+    if (totalSampleTime<=0) 
+        return;
+
+    const minslider = document.getElementById('MinFreqSlider').value;
+    const maxslider = document.getElementById('MaxFreqSlider').value;
+    let loFreq=(44100/2)*minslider/100;
+    let hiFreq=(44100/2)*maxslider/100;
+    let fftSize=4096;
+
+    // create a 16 bit/mono 44100hz WAV
+    let wav = new wavefile.WaveFile();
+    let myInt16Array = new Int16Array(44100*totalSampleTime);
+
+    // Fill the buffer with sound;
+    // just values between -1.0 and 1.0
+    let floatBuffer=new Float64Array(myInt16Array.length); // the amount of overlapping window signal
+    for (let i = 0; i < floatBuffer.length; i++) {
+            let t=i/44100;
+            floatBuffer[i]=getSelectedWaveAmplitude(t)*getWaveScaleFor(t); // gets the amplitude [0..1] for the given time t
+    }
+    let processedSample=processSample50WH(floatBuffer, loFreq, hiFreq, fftSize, 44100);
+
+    for (let i=0; i<myInt16Array.length; i++) {
+        let smpl=processedSample[i];
+        smpl=Math.floor(smpl*32766); // convert it to 16 bit signed integers
+        myInt16Array[i]=smpl;
+    }
+        // Create a mono wave file, 44.1 kHz, 16-bit
+    wav.fromScratch(1, 44100, '16', myInt16Array);
+    //
+    var blob = new Blob([wav.toBuffer()], {type: "audio/wav"});
+    var link = document.createElement('a');
+    link.href = window.URL.createObjectURL(blob);
+    var fileName = "sound.wav";
+    link.download = fileName;
+    link.click();
 }
 
 // applies the wave shape functions (volume levels) returns [0..1]
