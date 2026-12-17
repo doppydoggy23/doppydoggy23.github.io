@@ -164,7 +164,13 @@ class continuoussp extends AudioWorkletProcessor {
         return this.getCustomSquareWaveAmplitudeFor(t);
       if (this.WaveForm==6)
         return this.getCustomTriangularWaveAmplitudeFor(t);
+      if (this.WaveForm==7)
+        return this.getNoiseAmplitudeFor(t);
     }
+
+  getNoiseAmplitudeFor(t){
+    return ((Math.random()*2)-1);
+  }
 
   //generate a square wave
    getSquareWaveAmplitudeFor (t) {

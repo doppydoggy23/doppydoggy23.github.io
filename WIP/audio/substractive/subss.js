@@ -572,7 +572,13 @@ function getSelectedWaveAmplitude(t){
         return getCustomSquareWaveAmplitudeFor(t);
     if (WFSelect.value==6)
         return getCustomTriangularWaveAmplitudeFor(t);
+    if (WFSelect.value==7)
+        return getNoiseAmplitudeFor(t);
     //console.log(WFSelect.value);
+}
+
+function getNoiseAmplitudeFor(t){
+    return ((Math.random()*2)-1);
 }
 
   //generate a square wave

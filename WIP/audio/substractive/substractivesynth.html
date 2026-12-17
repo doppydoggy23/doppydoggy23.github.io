@@ -48,14 +48,15 @@
       <wa-option value="4">tangent</wa-option>
       <wa-option value="5">custom square</wa-option>
       <wa-option value="6">custom triangular</wa-option>
+      <wa-option value="7">noise</wa-option>
     </wa-select>
   </div>
 
   <p></p>
 
-  <div style="width:600px;border:solid;border-width: 1px;margin-left: 50px;">
-    <wa-slider id="MinFreqSlider" label="Lower Frequencies than this % are cut" hint="freqmin" value="20" min="0" max="100" step="1" oninput="MinFreqSliderInput()" with-tooltip></wa-slider>
-    <wa-slider id="MaxFreqSlider" label="Higer Frequencies than this % are cut" hint="freqmax" value="50" min="0" max="100" step="1" oninput="MaxFreqSliderInput()" with-tooltip></wa-slider>
+  <div style="width:800px;border:solid;border-width: 1px;margin-left: 50px;">
+    <wa-slider id="MinFreqSlider" label="Lower Frequencies than this % are cut" hint="freqmin" value="20" min="0" max="100" step="0.01" oninput="MinFreqSliderInput()" with-tooltip></wa-slider>
+    <wa-slider id="MaxFreqSlider" label="Higer Frequencies than this % are cut" hint="freqmax" value="50" min="0" max="100" step="0.01" oninput="MaxFreqSliderInput()" with-tooltip></wa-slider>
   </div>
 
   <p></p>
