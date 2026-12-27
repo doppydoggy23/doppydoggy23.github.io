@@ -1479,22 +1479,37 @@ fn old_calculate_ball_bounce_b3 (U x1, U y1)
         set_xinc_pos_right() //ball.xinc=1 
         set_yinc_neg_up() //ball.yinc=-1
 
-fn set_yinc_neg_up()
-        //ball.yinc=-1 
+fn set_yinc_neg_up() // bounces the ball up
+    //ball.yinc=-1 
     if (ball.direction_angle<=64)
         ball.direction_angle=255-ball.direction_angle
     else
-        if ((ball.direction_angle>64)&&(ball.direction_angle<=128))
+        if ((ball.direction_angle>=64)&&(ball.direction_angle<=128))
             ball.direction_angle=(128-ball.direction_angle)+128
 
-fn set_yinc_pos_down()
-        //ball.yinc=1 
+fn set_yinc_pos_down() // bounces the ball down
+    //ball.yinc=1 
+    if (ball.direction_angle>=192)
+        ball.direction_angle=255-ball.direction_angle
+    else
+        if ((ball.direction_angle>=128)&&(ball.direction_angle<=192))
+            ball.direction_angle=128-(ball.direction_angle-128)
 
-fn set_xinc_neg_left()
-        //ball.xinc=-1 
+fn set_xinc_neg_left() // bounces the ball left
+    //ball.xinc=-1 
+    if (ball.direction_angle<=64)
+        ball.direction_angle=128-ball.direction_angle
+    else
+        if (ball.direction_angle>=192)
+            ball.direction_angle=192-(ball.direction_angle-192)
 
-fn set_xinc_pos_right()
-        //ball.xinc=1 
+fn set_xinc_pos_right() // bounces the ball right
+    //ball.xinc=1 
+    if ((ball.direction_angle>=128)&&(ball.direction_angle<=192))
+        ball.direction_angle=(192-ball.direction_angle)+192
+    else
+        if ((ball.direction_angle>=64)&&(ball.direction_angle<=128))
+            ball.direction_angle=128-ball.direction_angle
 
 /*fn is_xinc_pos_right() Bool
     if (ball.xinc > 0)
