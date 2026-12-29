@@ -10,7 +10,7 @@ audio(puf1_music, "mt2.txt")
 //audio(puf1_sfx)
 audio(puf1_sfx, "sfx1.txt", "sfx1.nsf")
 
-ct U INIT_BALL_SPEED=1
+ct U INIT_BALL_SPEED=2
 
 struct BallInfo
     U xpos
@@ -48,10 +48,10 @@ struct BarDownInfo
 //    U color // 0 black, 1 pink, 2 blue, 3 green
 //    Bool active
 
-struct BarUpInfo
+//struct BarUpInfo
     //U xpos we'll get the x position from ballDown, and the y from a constant
     //U ypos
-    Bool active
+//    Bool active
 
 struct StarInfo
     U frame
@@ -68,7 +68,6 @@ ct U NUM_STAR_FRAMES=7
 vars /game_vars
     BallInfo ball
     BarDownInfo bardown
-    BarUpInfo barup
     U num_erasable_blocks
     U num_zeroed_blocks
     U current_level
@@ -236,7 +235,6 @@ mode play_level1()
     //
     bardown.xpos=BAR1_DEFA_X
     bardown.ypos=BAR1_Y
-    barup.active=true
     //
     num_erasable_blocks=10+10+22 // 10 single block blue, 10 single blockgreen and 30 double block pink
     num_zeroed_blocks=0
@@ -284,7 +282,6 @@ mode play_level2()
     //
     bardown.xpos=BAR1_DEFA_X
     bardown.ypos=BAR1_Y
-    barup.active=false
     //
     num_erasable_blocks=4+9+7+25// 4 big square, 9 single block green, 7 single block blue, 25 single block pink
     num_zeroed_blocks=0
@@ -332,7 +329,6 @@ mode play_level3()
     //
     bardown.xpos=BAR1_DEFA_X
     bardown.ypos=BAR1_Y
-    barup.active=true
     //
     num_erasable_blocks=24
     num_zeroed_blocks=0
@@ -381,7 +377,6 @@ mode play_level4()
     //
     bardown.xpos=BAR1_DEFA_X
     bardown.ypos=BAR1_Y
-    barup.active=false
     //
     num_erasable_blocks=20
     num_zeroed_blocks=0
@@ -429,7 +424,6 @@ mode play_level5()
     //
     bardown.xpos=BAR1_DEFA_X
     bardown.ypos=BAR1_Y
-    barup.active=true
     //
     num_erasable_blocks=26
     num_zeroed_blocks=0
@@ -477,7 +471,6 @@ mode play_level6()
     //
     bardown.xpos=BAR1_DEFA_X
     bardown.ypos=BAR1_Y
-    barup.active=false
     //
     num_erasable_blocks=24
     num_zeroed_blocks=0
@@ -525,7 +518,6 @@ mode play_level7()
     //
     bardown.xpos=BAR1_DEFA_X
     bardown.ypos=BAR1_Y
-    barup.active=true
     //
     num_erasable_blocks=20
     num_zeroed_blocks=0
@@ -573,7 +565,6 @@ mode play_level8()
     //
     bardown.xpos=BAR1_DEFA_X
     bardown.ypos=BAR1_Y
-    barup.active=false
     //
     num_erasable_blocks=20
     num_zeroed_blocks=0
@@ -620,7 +611,6 @@ mode play_level9()
     //
     bardown.xpos=BAR1_DEFA_X
     bardown.ypos=BAR1_Y
-    barup.active=true
     //
     num_erasable_blocks=20
     num_zeroed_blocks=0
@@ -765,8 +755,8 @@ fn update_ball ()
 
 
     // update ball positions
-    SF xinc=SF(cos(ball.direction_angle)*ball.speed)
-    SF yinc=SF(sin(ball.direction_angle)*ball.speed)
+    SF xinc=SF(cos(ball.direction_angle))
+    SF yinc=SF(sin(ball.direction_angle))
     ball.fp_xpos+=xinc // update the fixed point UF positions
     ball.fp_ypos+=yinc
     ball.xpos=U(ball.fp_xpos) // update the unsigned U positions
@@ -800,11 +790,10 @@ fn update_ball ()
         // 
 
     // check if the ball hits the upper stick
-    if (barup.active)
-        if (overlap(make_rect(bardown.xpos, BAR1_Y_UP+7, 24, 1),make_rect(ball.xpos,ball.ypos, 8, 8)) )        
-            set_yinc_pos_down()  // bounce down
-            puf.play_sfx(NO_HIT_SFX) // play sound
-            // 
+    if (overlap(make_rect(bardown.xpos, BAR1_Y_UP+7, 24, 1),make_rect(ball.xpos,ball.ypos, 8, 8)) )        
+        set_yinc_pos_down()  // bounce down
+        puf.play_sfx(NO_HIT_SFX) // play sound
+        // 
 
 
     // bounce ball with margins
@@ -813,18 +802,13 @@ fn update_ball ()
     if (ball.xpos>=256-16-8)
         set_xinc_neg_left()//ball.xinc=-1
     //
-    if (barup.active)
-        if (ball.ypos<=8-2-1) // no idea why I have to add this extra -1
-            set_yinc_pos_down()//ball.yinc=1
-            // ball PINCHED
-            ball.ypos=8-2-1+1
-            if energy>0
-                energy-=1
-            puf.play_sfx(SPIKES_SFX) // play sound
-    else
-        if (ball.ypos<=16)
-            set_yinc_pos_down()//ball.yinc=1
-            // ball NOT pinched
+    if (ball.ypos<=8-2-1) // extra -1 due to gfx bug
+        set_yinc_pos_down()//ball.yinc=1
+        // ball PINCHED
+        ball.ypos=8-2-1+1
+        if energy>0
+            energy-=1
+        puf.play_sfx(SPIKES_SFX) // play sound
     //
     if (ball.ypos>=240-8-8+2)
         set_yinc_neg_up()//ball.yinc=-1
@@ -836,7 +820,8 @@ fn update_ball ()
         
 
 fn update_game_elements()
-    update_ball()
+    for U i=0; i<ball.speed; i+=1 // update the ball pos and collision checks as many times as var speed
+        update_ball()
 
 
 fn update_sprites()
@@ -874,23 +859,22 @@ fn update_sprites()
     set_oam_a(i, barattrs)      // options
     i += 4
 
-    if (barup.active)
-        barattrs=ball.color | 128 // flip v
-        set_oam_x(i, bardown.xpos)     // x-position
-        set_oam_y(i, BAR1_Y_UP) // y-position
-        set_oam_p(i, 4)    // tile
-        set_oam_a(i, barattrs)      // options
-        i += 4
-        set_oam_x(i, bardown.xpos+8)     // x-position
-        set_oam_y(i, BAR1_Y_UP) // y-position
-        set_oam_p(i, 5)    // tile
-        set_oam_a(i, barattrs)      // options
-        i += 4
-        set_oam_x(i, bardown.xpos+16)     // x-position
-        set_oam_y(i, BAR1_Y_UP) // y-position
-        set_oam_p(i, 6)    // tile
-        set_oam_a(i, barattrs)      // options
-        i += 4
+    barattrs=ball.color | 128 // flip v
+    set_oam_x(i, bardown.xpos)     // x-position
+    set_oam_y(i, BAR1_Y_UP) // y-position
+    set_oam_p(i, 4)    // tile
+    set_oam_a(i, barattrs)      // options
+    i += 4
+    set_oam_x(i, bardown.xpos+8)     // x-position
+    set_oam_y(i, BAR1_Y_UP) // y-position
+    set_oam_p(i, 5)    // tile
+    set_oam_a(i, barattrs)      // options
+    i += 4
+    set_oam_x(i, bardown.xpos+16)     // x-position
+    set_oam_y(i, BAR1_Y_UP) // y-position
+    set_oam_p(i, 6)    // tile
+    set_oam_a(i, barattrs)      // options
+    i += 4
 
     // now the energy level
     set_oam_x(i, 0)     // x-position
