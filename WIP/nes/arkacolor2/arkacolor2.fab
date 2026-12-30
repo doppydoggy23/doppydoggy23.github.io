@@ -703,6 +703,12 @@ fn move_player ()
         else
             bardown.xpos=HBAR_MAX_X
 
+    if pads[0].held & BUTTON_UP
+        attract_ball_left()
+    if pads[0].held & BUTTON_DOWN
+        attract_ball_right()
+
+
     // DEBUG. REMOVE
 /*    if pads[0].pressed & BUTTON_UP // Comment this out
         ball.ypos -= 1
@@ -1547,3 +1553,19 @@ fn update_stars()
     if ( (is_collision_pending) && (updated_metatile!= 28) && (updated_metatile!=29) && (updated_metatile !=27) )
         add_star(collision_center_x-4, collision_center_y-4, collision_color)
 
+
+fn attract_ball_left()
+    if (ball.direction_angle==128)
+        return
+    if (ball.direction_angle>128)
+        ball.direction_angle-=1
+    else
+        ball.direction_angle+=1
+
+fn attract_ball_right()
+    if (ball.direction_angle==0)
+        return
+    if (ball.direction_angle>128)
+        ball.direction_angle+=1
+    else
+        ball.direction_angle-=1
