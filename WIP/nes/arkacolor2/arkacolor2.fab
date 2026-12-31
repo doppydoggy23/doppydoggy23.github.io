@@ -95,6 +95,8 @@ vars /game_vars
 
     StarInfo[MAX_STARS] stars // the stars that appear when a block is broken
 
+    U ppu_ctrl_b=0 // byte that goes to PPUCTRL
+
 /*
 Loads a 16x15 metatiles screen made with MapFab. 
 Its only argument is a pointer to the levels struct 
@@ -188,6 +190,11 @@ nmi main_nmi()
     {PPUMASK}(PPUMASK_ON | PPUMASK_NO_CLIP)
     // Reset the scroll
     ppu_reset_scroll(0, 0)
+    //
+    fence
+    {PPUSTATUS}() // we need to read PPUSTATUS to avoid triggering a double NMI
+    fence
+    {PPUCTRL}(PPUCTRL_NMI_ON|ppu_ctrl_b)
     //
     puf.process(PUF_DEFAULT) // process sound, puf.process(PUF_LOOP) doesn't work?
     
@@ -897,14 +904,10 @@ fn get_metatile_at_col_row (U col, U row) U
     UU disp=(row<<4)+col
     return level_mt_map{disp}
 
-// sets the new mt at ram map only (not gfx mem)
-/*fn set_mt_at_colrow_map_only (UU x, UU y, U new_mt)
-    level_mt_map{((y<<4)+x)}=new_mt
-*/
 /*
 Sets the row,col metatile to a new value.
-This is done in the collisions_map variable because
-it's likely lvl1_mtmap_ptr points to ROM 
+This is done in the level_mt_map variable which is in ram
+and to the PPU GFX RAM too.
 Notice that x,y are UU values, if defined as U, 
 the math here for bit shifting wouldn't work
 */
@@ -916,6 +919,9 @@ fn set_metatile_at_colrow (UU x, UU y, U new_mt)
     // change that metatile position in GFX RAM
     // first the tiles
     UU gfx_addr=((y<<6)+(x<<1))
+    // MOD to write to lower screen too
+    UU old_gfx_addr=gfx_addr 
+    // MOD to write to lower screen too
     gfx_addr+=$2000
     ppu_reset_addr(gfx_addr)    
     {PPUDATA}( mt_nw[new_mt] )
@@ -924,6 +930,16 @@ fn set_metatile_at_colrow (UU x, UU y, U new_mt)
     ppu_reset_addr(gfx_addr)    
     {PPUDATA}( mt_sw[new_mt] )
     {PPUDATA}( mt_se[new_mt] )
+    //MOD to write to lower screen too
+    old_gfx_addr+=$2800
+    ppu_reset_addr(old_gfx_addr)    
+    {PPUDATA}( mt_nw[new_mt] )
+    {PPUDATA}( mt_ne[new_mt] )
+    old_gfx_addr+=32
+    ppu_reset_addr(old_gfx_addr)    
+    {PPUDATA}( mt_sw[new_mt] )
+    {PPUDATA}( mt_se[new_mt] )
+    //
 
     //calculate the new 2x2 metatiles block attributes byte
     UU mt_m_disp=(((y & %11111110) <<4)+(x & %11111110))
@@ -946,6 +962,11 @@ fn set_metatile_at_colrow (UU x, UU y, U new_mt)
     UU attr_addr_disp=(((y>>1)<<3)+(x>>1))
     ppu_reset_addr($2000+960+attr_addr_disp)
     {PPUDATA}(new_attr)
+    //MOD to write to lower screen too
+    ppu_reset_addr($2800+960+attr_addr_disp)
+    {PPUDATA}(new_attr)
+    //MOD to write to lower screen too
+
 
 // manages collision with a metatile at col/row
 fn manage_collision (U col_col, U col_row)
