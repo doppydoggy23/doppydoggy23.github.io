@@ -72,8 +72,6 @@ vars /game_vars
     U num_zeroed_blocks
     U current_level
     U energy
-    U a_button_countdown
-    U b_button_countdown
     Bool did_no_hit
 
     U[16*15] level_mt_map // level 1 map of metatiles in RAM
@@ -240,8 +238,6 @@ mode play_level1()
     num_zeroed_blocks=0
     current_level=1
     energy=DEFAU_ENERGY
-    a_button_countdown=0
-    b_button_countdown=0
     did_no_hit=false
     for U ii=0; ii<MAX_STARS; ii+=1
         stars[ii].valid=false
@@ -287,8 +283,6 @@ mode play_level2()
     num_zeroed_blocks=0
     current_level=2
     energy=DEFAU_ENERGY
-    a_button_countdown=0
-    b_button_countdown=0
     did_no_hit=false
     for U ii=0; ii<MAX_STARS; ii+=1
         stars[ii].valid=false    
@@ -334,8 +328,6 @@ mode play_level3()
     num_zeroed_blocks=0
     current_level=3
     energy=DEFAU_ENERGY
-    a_button_countdown=0
-    b_button_countdown=0
     did_no_hit=false
     for U ii=0; ii<MAX_STARS; ii+=1
         stars[ii].valid=false
@@ -382,8 +374,6 @@ mode play_level4()
     num_zeroed_blocks=0
     current_level=4
     energy=DEFAU_ENERGY
-    a_button_countdown=0
-    b_button_countdown=0
     did_no_hit=false
     for U ii=0; ii<MAX_STARS; ii+=1
         stars[ii].valid=false
@@ -429,8 +419,6 @@ mode play_level5()
     num_zeroed_blocks=0
     current_level=5
     energy=DEFAU_ENERGY
-    a_button_countdown=0
-    b_button_countdown=0
     did_no_hit=false
     for U ii=0; ii<MAX_STARS; ii+=1
         stars[ii].valid=false
@@ -476,8 +464,6 @@ mode play_level6()
     num_zeroed_blocks=0
     current_level=6
     energy=DEFAU_ENERGY
-    a_button_countdown=0
-    b_button_countdown=0
     did_no_hit=false
     for U ii=0; ii<MAX_STARS; ii+=1
         stars[ii].valid=false
@@ -523,8 +509,6 @@ mode play_level7()
     num_zeroed_blocks=0
     current_level=7
     energy=DEFAU_ENERGY
-    a_button_countdown=0
-    b_button_countdown=0
     did_no_hit=false
     for U ii=0; ii<MAX_STARS; ii+=1
         stars[ii].valid=false
@@ -570,8 +554,6 @@ mode play_level8()
     num_zeroed_blocks=0
     current_level=8
     energy=DEFAU_ENERGY
-    a_button_countdown=0
-    b_button_countdown=0
     did_no_hit=false
     for U ii=0; ii<MAX_STARS; ii+=1
         stars[ii].valid=false
@@ -616,8 +598,6 @@ mode play_level9()
     num_zeroed_blocks=0
     current_level=9
     energy=DEFAU_ENERGY
-    a_button_countdown=0
-    b_button_countdown=0
     did_no_hit=false
     for U ii=0; ii<MAX_STARS; ii+=1
         stars[ii].valid=false
@@ -690,54 +670,31 @@ fn play_level (U lvl)
 // game mechanics functions
 //
 fn move_player ()
-    if pads[0].held & BUTTON_LEFT
-        //ball.xpos -= 1
+    if (pads[0].held & BUTTON_LEFT)
         if ((bardown.xpos-HBAR_X_SPEED)>=HBAR_MIN_X)
             bardown.xpos-=HBAR_X_SPEED
         else
             bardown.xpos=HBAR_MIN_X
-    if pads[0].held & BUTTON_RIGHT
-        //ball.xpos += 1
+    if (pads[0].held & BUTTON_RIGHT)
         if ((bardown.xpos+HBAR_X_SPEED)<=HBAR_MAX_X)
             bardown.xpos+=HBAR_X_SPEED
         else
             bardown.xpos=HBAR_MAX_X
 
-    if pads[0].held & BUTTON_UP
-        attract_ball_left()
-    if pads[0].held & BUTTON_DOWN
-        attract_ball_right()
+    if (pads[0].pressed & BUTTON_UP)
+        ball.color+=1
+        if (ball.color>3)
+            ball.color=1
+    if (pads[0].pressed & BUTTON_DOWN)
+        ball.color-=1
+        if (ball.color==0)
+            ball.color=3
 
-
-    // DEBUG. REMOVE
-/*    if pads[0].pressed & BUTTON_UP // Comment this out
-        ball.ypos -= 1
-        num_zeroed_blocks=100
-    if pads[0].pressed & BUTTON_DOWN
-        ball.ypos += 1
-    // DEBUG. REMOVE
-*/
-    if a_button_countdown > 0
-        a_button_countdown-=1
-    if b_button_countdown > 0
-        b_button_countdown-=1
-
-    // since NES buttons oscilate between pressed/not pressed when held, 
-    // we implement a countdown before we really paint them pink (not pressed)
-    if ((a_button_countdown==0) && (b_button_countdown==0))
-        ball.color=1 //pink
     if (pads[0].held & BUTTON_A)
-        ball.color=2 // blue
-        a_button_countdown=AB_BUTT_CNTD
+        attract_ball_right()
     if (pads[0].held & BUTTON_B)
-        ball.color=3 // blue
-        b_button_countdown=AB_BUTT_CNTD
-        
+        attract_ball_left()
 
-/*    if (pads[0].pressed & BUTTON_A)
-        ball.xpos+=ball.xinc
-        ball.ypos+=ball.yinc
-*/
 
 fn update_ball ()
     //
